@@ -1,0 +1,63 @@
+#include <iostream>
+#include <vector>
+#include <unordered_map>
+using namespace std;
+int numPlayers, roundToCalculate, totalRounds, currentPoints;
+vector<vector<int>> allSolutions;
+
+vector<int> availablepoints(int round) {
+    vector<int> points(round * 2 + 1);
+    for (int i = round - 1; i >= 0; i--) {
+        points[i] = -1 * (i + 1);
+    }
+    for (int i = round; i < round * 2 + 1; i++) {
+        points[i] = 5 + i - round;
+    }
+    return points;
+}
+
+void Back(int S, vector<int>& solution, int k, int roundHands[]) {
+    if (k == totalRounds - roundToCalculate) {
+        if (S == 0) {
+            allSolutions.push_back(solution);
+        }
+        return;
+    }
+    if (k > totalRounds - roundToCalculate) {
+        return;
+    }
+    vector<int> points = availablepoints(roundHands[roundToCalculate + k]);
+    int arraySize = roundHands[roundToCalculate + k] * 2 + 1;
+    for (int i = 0; i < arraySize; ++i) {
+        solution.push_back(points[i]);
+        Back(S + points[i], solution, k + 1, roundHands);
+        solution.pop_back();
+    }
+}
+int main() {
+    cout << "Enter number of players and round to calculate with current points (indexed at 0): ";
+    cin >> numPlayers >> roundToCalculate >> currentPoints;
+    totalRounds = numPlayers * 3 + 12;
+    int roundHands[totalRounds];
+    for (int i = 0; i < numPlayers; i++) {
+        roundHands[i] = 1;
+        roundHands[i + 6 + numPlayers] = 8;
+        roundHands[i + 12 + 2 * numPlayers] = 1;
+    }
+    for (int i = 0; i < 6; i++) {
+        roundHands[i + numPlayers] = i + 2;
+        roundHands[i + 6 + 2 * numPlayers] = 7 - i;
+    }
+    vector<int> solution;
+    Back(currentPoints, solution, 0, roundHands);
+    cout << "=== All Solutions Found ===\n";
+    cout << "Total solutions: " << allSolutions.size() << endl;
+    for (int i = 0; i < allSolutions.size(); i++) {
+        cout << "Solution " << (i + 1) << ": ";
+        for (int val : allSolutions[i]) {
+            cout << val << " ";
+        }
+        cout << endl;
+    }
+    return 0;
+}
