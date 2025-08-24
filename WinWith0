@@ -59,5 +59,35 @@ int main() {
         }
         cout << endl;
     }
+    
+    // Find the best point to play next round
+    if (!allSolutions.empty()) {
+        unordered_map<int, int> pointCount;
+        
+        // Count frequency of each first element
+        for (const auto& solution : allSolutions) {
+            if (!solution.empty()) {
+                pointCount[solution[0]]++;
+            }
+        }
+        
+        // Find the most frequent point
+        int bestPoint = 0;
+        int maxCount = 0;
+        for (const auto& pair : pointCount) {
+            if (pair.second > maxCount) {
+                maxCount = pair.second;
+                bestPoint = pair.first;
+            }
+        }
+        
+        cout << "\n=== Best Next Move ===" << endl;
+        cout << "Best point to play next round: " << bestPoint << endl;
+        cout << "This point appears in " << maxCount << " out of " << allSolutions.size() << " solutions" << endl;
+        cout << "Probability: " << (double)maxCount / allSolutions.size() * 100 << "%" << endl;
+    } else {
+        cout << "\nNo solutions found!" << endl;
+    }
+    
     return 0;
 }
